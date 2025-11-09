@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Fastag Dashboard</title>
+
+  <!-- jQuery, Chart.js, SheetJS -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+  <!-- Multiple Select Plugin -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/multiple-select@1.7.0/dist/multiple-select.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/multiple-select@1.7.0/dist/multiple-select.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: url('0pp1.png') no-repeat center center fixed;
+      background-size: cover;
+      color: #2e7d32;
+      margin: 0;
+      padding: 30px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    .logo {
+      width: 200px;
+      height: auto;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      background: rgba(255,255,255,0.7);
+      padding: 12px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    h1 {
+      color: #1b5e20;
+      text-shadow: 0 3px 6px rgba(0,0,0,0.3);
+      margin-bottom: 35px;
+      font-size: 2.8em;
+      text-align: center;
+      background: linear-gradient(45deg, #4caf50, #8bc34a, #cddc39);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .card {
+      width: 95%;
+      max-width: 900px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 25px;
+      box-shadow: 0 10px 40px rgba(76, 175, 80, 0.3);
+      backdrop-filter: blur(15px);
+      border: 2px solid rgba(129, 199, 132, 0.5);
+      padding: 40px;
+      margin-bottom: 35px;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #4caf50, #8bc34a, #cddc39, #ffeb3b);
+    }
+
+    .card:hover {
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 15px 50px rgba(76, 175, 80, 0.4);
+    }
+
+    .card h3 {
+      color: #388e3c;
+      margin-bottom: 20px;
+      font-size: 1.6em;
+      display: flex;
+      align-items: center;
+    }
+
+    input, button, select {
+      padding: 18px;
+      border-radius: 15px;
+      border: 2px solid #a5d6a7;
+      margin-top: 10px;
+      font-size: 17px;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    input {
+      width: 100%;
+      max-width: 350px;
+      background: rgba(255, 255, 255, 0.85);
+      color: #2e7d32;
+    }
+
+    input:focus {
+      border-color: #4caf50;
+      box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+    }
+
+    /* Multiple Select dropdown customization */
+    .ms-parent {
+      width: 100% !important;
+      max-width: 500px;
+      font-size: 17px;
+    }
+
+    .ms-choice {
+      height: 55px !important;
+      line-height: 55px !important;
+      font-size: 17px !important;
+      border-radius: 12px !important;
+    }
+
+    .ms-drop {
+      font-size: 17px !important;
+      border-radius: 12px !important;
+    }
+
+    .ms-search input {
+      font-size: 16px !important;
+      height: 40px !important;
+    }
+
+    button {
+      background: linear-gradient(45deg, #4caf50, #66bb6a);
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      border: none;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(45deg, #388e3c, #43a047);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+    }
+
+    #totalAmount {
+      font-weight: bold;
+      color: #d32f2f;
+      font-size: 1.8em;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 600px !important;
+      background: linear-gradient(135deg, #f1f8e9, #e8f5e8);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    footer {
+      margin-top: auto;
+      text-align: center;
+      color: #1b5e20;
+      font-size: 15px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 15px;
+      width: 100%;
+      max-width: 650px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    @media (max-width: 768px) {
+      .card { width: 95%; padding: 25px; }
+      h1 { font-size: 2.2em; }
+      canvas { height: 380px !important; }
+      .ms-parent { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <img src="mm003.png" alt="MM Roadways Logo" class="logo" />
+  <h1 id="dashboardTitle">Vehicle FasTag Dashboard</h1>
+
+  <div class="card">
+    <h3>📁 Upload Excel File</h3>
+    <input type="file" id="excelFile" accept=".xlsx, .xls" />
+  </div>
+
+  <div class="card">
+    <h3>🚘 Filter by Vehicle</h3>
+    <select id="vehicleSelect" multiple></select>
+    <h3>💰 Total Amount: ₹<span id="totalAmount">0.00</span></h3>
+  </div>
+
+  <div class="card">
+    <h3>📈 Bar Chart Visualization</h3>
+    <canvas id="barChart"></canvas>
+  </div>
+
+  <footer>✨ Created by Vignesh | MM Roadways</footer>
+
+  <script>
+    let allData = [];
+    let chart = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const today = new Date();
+      const formatted = today.toLocaleDateString('en-GB');
+      document.getElementById('dashboardTitle').innerHTML = `📊 ${formatted} Vehicle One Month FasTag Amount`;
+    });
+
+    document.getElementById("excelFile").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onload = function (event) {
+        const data = new Uint8Array(event.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        allData = XLSX.utils.sheet_to_json(sheet);
+        populateVehicleDropdown(allData);
+        alert("✅ Excel uploaded successfully!");
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    function populateVehicleDropdown(data) {
+      const vehicleSelect = document.getElementById("vehicleSelect");
+      vehicleSelect.innerHTML = "";
+
+      const vehicles = [...new Set(data.map(row => row.VehicleNo || row.vehicleNo || row["Vehicle No"]))];
+      vehicles.forEach(vehicle => {
+        const option = document.createElement("option");
+        option.value = vehicle;
+        option.textContent = vehicle;
+        vehicleSelect.appendChild(option);
+      });
+
+      $('#vehicleSelect').multipleSelect({
+        filter: true,
+        selectAll: true,
+        placeholder: "Search and select vehicles",
+        showClear: true,
+        minimumCountSelected: 1,
+        allSelected: 'All Vehicles Selected',
+        onClick: function() {
+          const selected = $('#vehicleSelect').multipleSelect('getSelects');
+          filterByVehicle(selected);
+        },
+        onCheckAll: function() {
+          const all = $('#vehicleSelect').multipleSelect('getSelects');
+          filterByVehicle(all);
+        },
+        onUncheckAll: function() {
+          filterByVehicle([]);
+        }
+      });
+    }
+
+    function filterByVehicle(vehicles) {
+      if (!vehicles || vehicles.length === 0) {
+        document.getElementById("totalAmount").innerText = "0.00";
+        if (chart) chart.destroy();
+        return;
+      }
+
+      const filtered = allData.filter(row =>
+        vehicles.includes(row.VehicleNo || row.vehicleNo || row["Vehicle No"])
+      );
+
+      const total = filtered.reduce(
+        (sum, row) => sum + (parseFloat(row["Debit Amount"] || row.Amount || 0) || 0),
+        0
+      );
+
+      document.getElementById("totalAmount").innerText = total.toFixed(2);
+      drawChart(vehicles, filtered);
+    }
+
+    function drawChart(vehicles, data) {
+      const ctx = document.getElementById("barChart").getContext("2d");
+      const vehicleGroups = {};
+
+      data.forEach(row => {
+        const v = row.VehicleNo || row.vehicleNo || row["Vehicle No"];
+        const amt = parseFloat(row["Debit Amount"] || row.Amount || 0) || 0;
+        if (!vehicleGroups[v]) vehicleGroups[v] = [];
+        vehicleGroups[v].push(amt);
+      });
+
+      const datasets = Object.keys(vehicleGroups).map((vehicle, i) => ({
+        label: vehicle,
+        data: vehicleGroups[vehicle],
+        backgroundColor: `hsla(${i * 60}, 60%, 45%, 0.8)`,
+        borderColor: `hsla(${i * 60}, 60%, 35%, 1)`,
+        borderWidth: 2,
+        borderRadius: 10
+      }));
+
+      const longest = Math.max(...Object.values(vehicleGroups).map(a => a.length));
+      const labels = Array.from({ length: longest }, (_, i) => "Txn " + (i + 1));
+
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: "bar",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: true, labels: { color: '#2e7d32', font: { size: 15 } } },
+            tooltip: {
+              enabled: true,
+              backgroundColor: 'rgba(46, 125, 50, 0.9)',
+              titleColor: '#fff',
+              bodyColor: '#fff'
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { color: '#2e7d32', font: { size: 16 } },
+              grid: { color: 'rgba(0,0,0,0.1)' }
+            },
+            x: {
+              ticks: { color: '#2e7d32', font: { size: 16 } },
+              grid: { color: 'rgba(0,0,0,0.05)' }
+            }
+          },
+          animation: { duration: 1200, easing: 'easeOutBounce' }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
